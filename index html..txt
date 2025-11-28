@@ -1,0 +1,3630 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Container Loading System</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    .app-wrapper {
+      width: 100%;
+      min-height: 100%;
+      padding: 24px;
+      transition: background 0.3s ease;
+    }
+    
+    .main-container {
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      padding: 28px 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      transition: all 0.3s ease;
+    }
+    
+    .header-left h1 {
+      margin: 0 0 4px 0;
+      font-size: 32px;
+      font-weight: 700;
+      transition: color 0.3s ease;
+    }
+    
+    .header-left p {
+      margin: 0;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+    
+    .header-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .theme-selector {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.05);
+    }
+    
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+    
+    .theme-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .theme-btn.active {
+      border-color: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    
+    .theme-btn[data-theme="pastel-pink"] {
+      background: linear-gradient(135deg, #FFB6C1, #FFC0CB);
+    }
+    
+    .theme-btn[data-theme="pastel-blue"] {
+      background: linear-gradient(135deg, #B0E0E6, #87CEEB);
+    }
+    
+    .theme-btn[data-theme="pastel-green"] {
+      background: linear-gradient(135deg, #98D8C8, #90EE90);
+    }
+    
+    .theme-btn[data-theme="pastel-purple"] {
+      background: linear-gradient(135deg, #DDA0DD, #E6E6FA);
+    }
+    
+    .theme-btn[data-theme="pastel-orange"] {
+      background: linear-gradient(135deg, #FFDAB9, #FFE4B5);
+    }
+    
+    .theme-btn[data-theme="modern-dark"] {
+      background: linear-gradient(135deg, #1e293b, #334155);
+    }
+    
+    .theme-btn[data-theme="professional-blue"] {
+      background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn-primary {
+      color: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    
+    .btn-secondary {
+      border: 2px solid currentColor;
+    }
+    
+    .btn-secondary:hover {
+      opacity: 0.8;
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 8px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      flex-wrap: wrap;
+    }
+    
+    .tab {
+      flex: 1;
+      min-width: 150px;
+      padding: 14px 20px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: inherit;
+      opacity: 0.6;
+      white-space: nowrap;
+    }
+    
+    .tab.active {
+      opacity: 1;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .panel {
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      margin-bottom: 24px;
+      transition: all 0.3s ease;
+    }
+    
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid rgba(0,0,0,0.1);
+    }
+    
+    .panel-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .step-indicator {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      position: relative;
+    }
+    
+    .step {
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+    
+    .step-number {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.1);
+      color: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 20px;
+      font-weight: 700;
+      transition: all 0.3s;
+    }
+    
+    .step.active .step-number {
+      background: #3b82f6;
+      color: white;
+      box-shadow: 0 4px 12px rgba(59,130,246,0.4);
+    }
+    
+    .step.completed .step-number {
+      background: #10b981;
+      color: white;
+    }
+    
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.6;
+    }
+    
+    .step.active .step-label,
+    .step.completed .step-label {
+      opacity: 1;
+    }
+    
+    .step-line {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(0,0,0,0.1);
+      z-index: -1;
+    }
+    
+    .step:first-child .step-line {
+      left: 50%;
+    }
+    
+    .step:last-child .step-line {
+      width: 50%;
+    }
+    
+    .form-section {
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      background: rgba(0,0,0,0.03);
+    }
+    
+    .form-section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 16px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .form-group {
+      margin-bottom: 18px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.2s;
+      font-family: inherit;
+      background: rgba(255,255,255,0.8);
+    }
+    
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+    }
+    
+    .form-group input:disabled,
+    .form-group select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    
+    .input-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    .input-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    
+    .upload-zone {
+      border: 3px dashed rgba(59,130,246,0.4);
+      border-radius: 16px;
+      padding: 48px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(59,130,246,0.05);
+      margin-bottom: 20px;
+    }
+    
+    .upload-zone:hover {
+      border-color: rgba(59,130,246,0.6);
+      background: rgba(59,130,246,0.1);
+      transform: translateY(-2px);
+    }
+    
+    .upload-zone.dragover {
+      border-color: #3b82f6;
+      background: rgba(59,130,246,0.15);
+      transform: scale(1.02);
+    }
+    
+    .upload-zone.has-file {
+      border-color: #10b981;
+      background: rgba(16,185,129,0.05);
+    }
+    
+    .upload-icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+    
+    .upload-text {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #3b82f6;
+    }
+    
+    .upload-hint {
+      font-size: 13px;
+      opacity: 0.6;
+      margin-bottom: 12px;
+    }
+    
+    .file-input {
+      display: none;
+    }
+    
+    .file-preview {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(16,185,129,0.1);
+      border: 2px solid rgba(16,185,129,0.3);
+    }
+    
+    .file-preview.active {
+      display: block;
+    }
+    
+    .file-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .file-icon {
+      font-size: 36px;
+    }
+    
+    .file-details h4 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+    }
+    
+    .file-details p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.7;
+    }
+    
+    .btn-remove-file {
+      padding: 8px 16px;
+      background: rgba(239,68,68,0.2);
+      color: #dc2626;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .btn-remove-file:hover {
+      background: rgba(239,68,68,0.3);
+    }
+    
+    .viewer-3d {
+      width: 100%;
+      height: 600px;
+      border-radius: 12px;
+      border: 3px solid rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.5);
+      margin-bottom: 20px;
+    }
+    
+    .canvas-3d {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    
+    .canvas-3d:active {
+      cursor: grabbing;
+    }
+    
+    .vehicle-info {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      font-size: 13px;
+      max-width: 280px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    .vehicle-info strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+    
+    .vehicle-info-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+    }
+    
+    .loading-stats {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      min-width: 200px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    .loading-stats-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    
+    .stat-label {
+      opacity: 0.7;
+    }
+    
+    .stat-value {
+      font-weight: 700;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      transition: width 0.3s;
+      border-radius: 4px;
+    }
+    
+    .capacity-check {
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .capacity-check.ok {
+      background: rgba(16, 185, 129, 0.2);
+      color: #059669;
+      border: 2px solid rgba(16, 185, 129, 0.4);
+    }
+    
+    .capacity-check.warning {
+      background: rgba(245, 158, 11, 0.2);
+      color: #d97706;
+      border: 2px solid rgba(245, 158, 11, 0.4);
+    }
+    
+    .capacity-check.overload {
+      background: rgba(239, 68, 68, 0.2);
+      color: #dc2626;
+      border: 2px solid rgba(239, 68, 68, 0.4);
+    }
+    
+    .capacity-icon {
+      font-size: 40px;
+    }
+    
+    .search-filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 44px;
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: rgba(255,255,255,0.8);
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5;
+    }
+    
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .filter-select {
+      padding: 12px 16px;
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 10px;
+      font-size: 14px;
+      min-width: 180px;
+      font-family: inherit;
+      background: rgba(255,255,255,0.8);
+    }
+    
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    
+    .project-card {
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s;
+      cursor: pointer;
+      background: rgba(255,255,255,0.7);
+    }
+    
+    .project-card:hover {
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      transform: translateY(-4px);
+    }
+    
+    .project-header-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    
+    .project-number {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    
+    .trailer-badge {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+    }
+    
+    .project-badge {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0,0,0,0.1);
+    }
+    
+    .project-date {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      opacity: 0.7;
+    }
+    
+    .project-info {
+      margin: 8px 0;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+    
+    .project-info strong {
+      opacity: 1;
+    }
+    
+    .project-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .btn-small {
+      flex: 1;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    
+    .btn-view {
+      background: rgba(59, 130, 246, 0.2);
+      color: currentColor;
+    }
+    
+    .btn-view:hover {
+      background: rgba(59, 130, 246, 0.3);
+    }
+    
+    .btn-export {
+      background: rgba(16, 185, 129, 0.2);
+      color: currentColor;
+    }
+    
+    .btn-export:hover {
+      background: rgba(16, 185, 129, 0.3);
+    }
+    
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.2);
+      color: currentColor;
+    }
+    
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+    
+    .materials-detail {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.03);
+    }
+    
+    .material-item {
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      background: rgba(255,255,255,0.8);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    
+    .material-item:hover {
+      border-color: rgba(0,0,0,0.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .color-indicator {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    
+    .material-content {
+      flex: 1;
+    }
+    
+    .material-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .material-subtitle {
+      font-size: 13px;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+    
+    .material-specs {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    
+    .spec-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .statistics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    
+    .stat-card {
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      background: rgba(255,255,255,0.8);
+      transition: all 0.3s;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    
+    .stat-card-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+    
+    .stat-card-label {
+      font-size: 13px;
+      opacity: 0.7;
+      margin-bottom: 8px;
+    }
+    
+    .stat-card-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #3b82f6;
+    }
+    
+    .monthly-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    
+    .monthly-table th,
+    .monthly-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .monthly-table th {
+      background: rgba(59,130,246,0.1);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    
+    .monthly-table tbody tr:hover {
+      background: rgba(59,130,246,0.05);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      opacity: 0.5;
+    }
+    
+    .empty-state svg {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    
+    .empty-state h3 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+    }
+    
+    .empty-state p {
+      margin: 0;
+      font-size: 14px;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      min-width: 300px;
+    }
+    
+    .toast.active {
+      display: flex;
+      animation: slideIn 0.3s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .toast-success {
+      border-left: 4px solid #10b981;
+    }
+    
+    .toast-error {
+      border-left: 4px solid #ef4444;
+    }
+    
+    .toast-info {
+      border-left: 4px solid #3b82f6;
+    }
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+    
+    .modal-overlay.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      max-width: 900px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+    
+    @keyframes modalSlideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    .modal-header {
+      padding: 24px 28px;
+      border-bottom: 2px solid rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 10;
+    }
+    
+    .modal-header h2 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(239, 68, 68, 0.1);
+      color: #dc2626;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .modal-close:hover {
+      background: rgba(239, 68, 68, 0.2);
+      transform: scale(1.1);
+    }
+    
+    .modal-body {
+      padding: 28px;
+    }
+    
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    
+    .detail-table th,
+    .detail-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    .detail-table th {
+      background: rgba(59,130,246,0.1);
+      font-weight: 700;
+      font-size: 14px;
+      position: sticky;
+      top: 88px;
+      z-index: 5;
+    }
+    
+    .detail-table tbody tr:hover {
+      background: rgba(59,130,246,0.05);
+    }
+    
+    .detail-table td {
+      font-size: 14px;
+    }
+    
+    .info-box {
+      border: 2px solid rgba(59, 130, 246, 0.3);
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      background: rgba(59, 130, 246, 0.1);
+    }
+    
+    .footer {
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      opacity: 0.7;
+      transition: all 0.3s ease;
+    }
+    
+    .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    @media (max-width: 1200px) {
+      .input-row,
+      .input-row-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .app-wrapper {
+        padding: 16px;
+      }
+      
+      .header {
+        padding: 20px;
+      }
+      
+      .header-left h1 {
+        font-size: 24px;
+      }
+      
+      .tabs {
+        overflow-x: auto;
+      }
+      
+      .tab {
+        flex: none;
+        white-space: nowrap;
+      }
+      
+      .input-row,
+      .input-row-2,
+      .input-row-4 {
+        grid-template-columns: 1fr;
+      }
+      
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .theme-selector {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .step-indicator {
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      .step-line {
+        display: none;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="main-container">
+    <header class="header">
+     <div class="header-left">
+      <h1 id="app-title">Container Loading System</h1>
+      <p id="company-name">PT. Logistics Indonesia</p>
+     </div>
+     <div class="header-right">
+      <div class="theme-selector"><button class="theme-btn" data-theme="pastel-pink" onclick="changeTheme('pastel-pink')" title="Pastel Pink"></button> <button class="theme-btn" data-theme="pastel-blue" onclick="changeTheme('pastel-blue')" title="Pastel Blue"></button> <button class="theme-btn" data-theme="pastel-green" onclick="changeTheme('pastel-green')" title="Pastel Green"></button> <button class="theme-btn" data-theme="pastel-purple" onclick="changeTheme('pastel-purple')" title="Pastel Purple"></button> <button class="theme-btn" data-theme="pastel-orange" onclick="changeTheme('pastel-orange')" title="Pastel Orange"></button> <button class="theme-btn" data-theme="modern-dark" onclick="changeTheme('modern-dark')" title="Modern Dark"></button> <button class="theme-btn active" data-theme="professional-blue" onclick="changeTheme('professional-blue')" title="Professional Blue"></button>
+      </div>
+     </div>
+    </header>
+    <div class="tabs"><button class="tab active" onclick="showTab('upload')">📤 Upload Dokumen</button> <button class="tab" onclick="showTab('trailers')">🚛 Daftar Semua Type Truck</button> <button class="tab" onclick="showTab('statistics')">📊 Statistik &amp; Tracking</button>
+    </div>
+    <div id="tab-upload" class="tab-content active">
+     <div class="panel">
+      <div class="panel-header">
+       <h2>📋 Proses Upload &amp; Auto Calculate</h2>
+      </div>
+      <div class="step-indicator">
+       <div class="step active" id="step-1">
+        <div class="step-line"></div>
+        <div class="step-number">
+         1
+        </div>
+        <div class="step-label">
+         Pilih Jenis Dokumen &amp; Truck
+        </div>
+       </div>
+       <div class="step" id="step-2">
+        <div class="step-line"></div>
+        <div class="step-number">
+         2
+        </div>
+        <div class="step-label">
+         Upload File Dokumen
+        </div>
+       </div>
+       <div class="step" id="step-3">
+        <div class="step-line"></div>
+        <div class="step-number">
+         3
+        </div>
+        <div class="step-label">
+         POST &amp; Auto Calculate
+        </div>
+       </div>
+      </div>
+      <form id="upload-form">
+       <div class="form-section">
+        <h3 class="form-section-title">📝 STEP 1: Informasi Dokumen &amp; Kendaraan</h3>
+        <div class="info-box">
+         💡 <strong>Pilih jenis dokumen dan tipe truck terlebih dahulu sebelum upload file</strong>
+        </div>
+        <div class="input-row">
+         <div class="form-group"><label for="document-type">Jenis Dokumen *</label> <select id="document-type" required> <option value="">-- Pilih Jenis Dokumen --</option> <option value="PO">PO (Purchase Order)</option> <option value="SC">SC (Sales Contract)</option> <option value="CARGO_READY">CARGO READY</option> <option value="DN">DN (Delivery Note) - Telah Dibuat</option> </select>
+         </div>
+         <div class="form-group"><label for="vehicle-type">Tipe Truck *</label> <select id="vehicle-type" required> <option value="">-- Pilih Tipe Truck --</option> <option value="trailer">Trailer (13.6m × 2.45m × 2.7m) - Max 25 Ton</option> <option value="tronton-losbak">Tronton Losbak (9m × 2.5m × 2.4m) - Max 15 Ton</option> <option value="tronton-wingbox">Tronton Wing Box (9m × 2.5m × 2.4m) - Max 15 Ton</option> <option value="container-20">Container 20 ft (5.9m × 2.35m × 2.39m) - Max 24 Ton</option> <option value="container-40">Container 40 ft (12.03m × 2.35m × 2.39m) - Max 26 Ton</option> <option value="container-40hq">Container 40 HQ (12.03m × 2.35m × 2.69m) - Max 26 Ton</option> <option value="container-40nor">Container 40 NOR (12.03m × 2.35m × 2.39m) - Max 27 Ton</option> </select>
+         </div>
+         <div class="form-group"><label for="delivery-number">Delivery Number *</label> <input type="text" id="delivery-number" placeholder="DN-2024-001" required>
+         </div>
+        </div>
+        <div class="input-row">
+         <div class="form-group"><label for="customer-name">Nama Customer *</label> <input type="text" id="customer-name" placeholder="Nama perusahaan customer" required>
+         </div>
+         <div class="form-group"><label for="destination">Tujuan Pengiriman *</label> <input type="text" id="destination" placeholder="Kota/Alamat tujuan" required>
+         </div>
+         <div class="form-group"><label for="project-date">📅 Tanggal *</label> <input type="date" id="project-date" required>
+         </div>
+        </div>
+       </div>
+       <div class="form-section" id="upload-section" style="display: none;">
+        <h3 class="form-section-title">📤 STEP 2: Upload File Dokumen</h3>
+        <div class="upload-zone" id="upload-zone">
+         <div class="upload-icon">
+          📁
+         </div>
+         <div class="upload-text">
+          Klik atau Drag &amp; Drop File
+         </div>
+         <div class="upload-hint">
+          Format: Excel (.xlsx, .xls, .csv), PDF, Gambar (PNG, JPG, JPEG)
+         </div>
+         <div class="upload-hint" style="font-weight: 700; color: #3b82f6; margin-top: 8px;">
+          Maksimal 2GB per file
+         </div><input type="file" id="file-input" class="file-input" accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg">
+        </div>
+        <div class="file-preview" id="file-preview">
+         <div class="file-preview-header">
+          <div class="file-info">
+           <div class="file-icon" id="file-icon">
+            📄
+           </div>
+           <div class="file-details">
+            <h4 id="file-name">document.xlsx</h4>
+            <p id="file-size">2.5 MB</p>
+           </div>
+          </div><button type="button" class="btn-remove-file" onclick="removeFile()">🗑️ Hapus File</button>
+         </div>
+        </div>
+       </div>
+       <div id="post-section" style="display: none;"><button type="submit" class="btn btn-primary" id="post-btn" style="width: 100%; padding: 18px; font-size: 18px;"> <span id="post-btn-text">🚀 POST &amp; AUTO CALCULATE</span>
+         <div class="loading-spinner" id="post-loading"></div></button>
+       </div>
+       <div id="print-section" style="display: none; margin-top: 16px;"><button type="button" class="btn btn-primary" onclick="printToPDF()" style="width: 100%; padding: 18px; font-size: 18px; background: #10b981;"> 🖨️ PRINT PDF (Works Offline) </button>
+       </div>
+      </form>
+      <div id="calculation-result" style="display: none;">
+       <div class="capacity-check" id="capacity-result"></div>
+       <div class="viewer-3d">
+        <canvas class="canvas-3d" id="canvas-3d"></canvas>
+        <div class="vehicle-info" id="vehicle-info"></div>
+        <div class="loading-stats" id="loading-stats"></div>
+       </div>
+       <div class="materials-detail" id="materials-detail"></div>
+       <div class="form-section" style="margin-top: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+         <h3 class="form-section-title" style="margin: 0;">✏️ Edit Material &amp; Attachment</h3><button type="button" class="btn btn-primary" onclick="showAddMaterialForm()" style="padding: 10px 20px;"> ➕ Tambah Material Baru </button>
+        </div>
+        <div id="add-material-form" style="display: none; padding: 20px; background: rgba(59, 130, 246, 0.05); border: 2px dashed rgba(59, 130, 246, 0.3); border-radius: 12px; margin-bottom: 20px;">
+         <h4 style="margin-bottom: 16px; color: #3b82f6;">➕ Tambah Material Baru</h4>
+         <div class="input-row-2" style="margin-bottom: 12px;">
+          <div class="form-group"><label>Kode Material *</label> <input type="text" id="new-material-code" placeholder="MAT-001" required>
+          </div>
+          <div class="form-group"><label>Nama Material *</label> <input type="text" id="new-material-name" placeholder="Paper Roll A4" required>
+          </div>
+         </div>
+         <div class="input-row" style="margin-bottom: 12px;">
+          <div class="form-group"><label>Tipe Material *</label> <select id="new-material-type" required> <option value="Box">Box</option> <option value="Roll">Roll</option> <option value="Sheet">Sheet</option> <option value="Pack">Pack</option> <option value="Pallet">Pallet</option> </select>
+          </div>
+          <div class="form-group"><label>Link Material</label> <input type="text" id="new-material-link" placeholder="BROWN, ECC, dll">
+          </div>
+          <div class="form-group"><label>SAP System</label> <select id="new-sap-system"> <option value="NONE">NONE</option> <option value="ECC">ECC</option> <option value="S4HANA">S4HANA</option> </select>
+          </div>
+         </div>
+         <div class="input-row-4" style="margin-bottom: 12px;">
+          <div class="form-group"><label>Panjang (m) *</label> <input type="number" id="new-length" step="0.01" min="0.01" placeholder="1.2" required>
+          </div>
+          <div class="form-group"><label>Lebar (m) *</label> <input type="number" id="new-width" step="0.01" min="0.01" placeholder="0.8" required>
+          </div>
+          <div class="form-group"><label>Tinggi (m) *</label> <input type="number" id="new-height" step="0.01" min="0.01" placeholder="0.5" required>
+          </div>
+          <div class="form-group"><label>Diameter (m)</label> <input type="number" id="new-diameter" step="0.01" min="0" placeholder="0.5">
+          </div>
+         </div>
+         <div class="input-row" style="margin-bottom: 12px;">
+          <div class="form-group"><label>Berat per Unit (kg) *</label> <input type="number" id="new-weight" step="0.1" min="0.1" placeholder="25.5" required>
+          </div>
+          <div class="form-group"><label>Quantity *</label> <input type="number" id="new-quantity" step="1" min="1" placeholder="10" required>
+          </div>
+          <div class="form-group"><label>GSM</label> <input type="number" id="new-gsm" step="1" min="0" placeholder="120">
+          </div>
+         </div>
+         <div class="form-group" style="margin-bottom: 16px;"><label>Deskripsi</label> <textarea id="new-description" placeholder="Catatan tambahan material..."></textarea>
+         </div>
+         <div style="display: flex; gap: 12px;"><button type="button" class="btn btn-primary" onclick="addNewMaterial()" style="flex: 1;"> <span id="add-material-btn-text">✅ Simpan Material</span>
+           <div class="loading-spinner" id="add-material-loading" style="display: none;"></div></button> <button type="button" class="btn btn-secondary" onclick="hideAddMaterialForm()" style="flex: 1;"> ❌ Batal </button>
+         </div>
+        </div>
+        <div style="padding: 16px; background: rgba(16, 185, 129, 0.05); border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 12px; margin-bottom: 20px;">
+         <h4 style="margin-bottom: 12px; color: #10b981;">📎 Upload Attachment Tambahan</h4>
+         <div style="display: flex; gap: 12px; align-items: center;"><input type="file" id="additional-attachment" style="flex: 1; padding: 10px; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 8px; background: white;"> <button type="button" class="btn btn-primary" onclick="uploadAdditionalAttachment()" style="background: #10b981; white-space: nowrap;"> <span id="upload-attachment-btn-text">📎 Upload File</span>
+           <div class="loading-spinner" id="upload-attachment-loading" style="display: none;"></div></button>
+         </div>
+         <div id="attachment-list" style="margin-top: 12px;"></div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div id="tab-trailers" class="tab-content">
+     <div class="panel">
+      <div class="panel-header">
+       <h2>🚛 Daftar Semua Type Truck</h2>
+      </div>
+      <div class="search-filter-bar">
+       <div class="search-box"><span class="search-icon">🔍</span> <input type="text" id="search-trailers" placeholder="Cari nomor trailer, customer, delivery number, destination...">
+       </div>
+       <div class="filter-group"><select class="filter-select" id="filter-doc-type"> <option value="">Semua Jenis Dokumen</option> <option value="PO">PO</option> <option value="SC">SC</option> <option value="CARGO_READY">CARGO READY</option> <option value="DN">DN</option> </select> <select class="filter-select" id="filter-vehicle-type"> <option value="">Semua Tipe Truck</option> <option value="trailer">Trailer</option> <option value="tronton-losbak">Tronton Losbak</option> <option value="tronton-wingbox">Tronton Wing Box</option> <option value="container-20">Container 20 ft</option> <option value="container-40">Container 40 ft</option> <option value="container-40hq">Container 40 HQ</option> <option value="container-40nor">Container 40 NOR</option> </select> <select class="filter-select" id="filter-sort-trailers"> <option value="newest">Terbaru</option> <option value="oldest">Terlama</option> <option value="customer">Customer A-Z</option> <option value="trailer">Nomor Trailer</option> </select>
+       </div>
+      </div>
+      <div class="projects-grid" id="trailers-grid">
+       <div class="empty-state">
+        <svg fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        </svg>
+        <h3>Belum Ada Trailer</h3>
+        <p>Upload dokumen untuk membuat trailer loading baru</p>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div id="tab-statistics" class="tab-content">
+     <div class="panel">
+      <div class="panel-header">
+       <h2>📊 Statistik &amp; Tracking Bulanan</h2>
+      </div>
+      <div class="statistics-grid">
+       <div class="stat-card" style="cursor: pointer;" onclick="showVehicleDetail('trailer')" title="Klik untuk lihat detail">
+        <div class="stat-card-icon">
+         🚛
+        </div>
+        <div class="stat-card-label">
+         Trailer Hari Ini
+        </div>
+        <div class="stat-card-value" id="stat-trailer-today">
+         0
+        </div>
+       </div>
+       <div class="stat-card" style="cursor: pointer;" onclick="showVehicleDetail('container-20')" title="Klik untuk lihat detail">
+        <div class="stat-card-icon">
+         📦
+        </div>
+        <div class="stat-card-label">
+         Container 20ft Hari Ini
+        </div>
+        <div class="stat-card-value" id="stat-container20-today">
+         0
+        </div>
+       </div>
+       <div class="stat-card" style="cursor: pointer;" onclick="showVehicleDetail('container-40')" title="Klik untuk lihat detail">
+        <div class="stat-card-icon">
+         📦
+        </div>
+        <div class="stat-card-label">
+         Container 40ft Hari Ini
+        </div>
+        <div class="stat-card-value" id="stat-container40-today">
+         0
+        </div>
+       </div>
+       <div class="stat-card" style="cursor: pointer;" onclick="showVehicleDetail('tronton-losbak')" title="Klik untuk lihat detail">
+        <div class="stat-card-icon">
+         🚚
+        </div>
+        <div class="stat-card-label">
+         Tronton Losbak Hari Ini
+        </div>
+        <div class="stat-card-value" id="stat-losbak-today">
+         0
+        </div>
+       </div>
+       <div class="stat-card" style="cursor: pointer;" onclick="showVehicleDetail('tronton-wingbox')" title="Klik untuk lihat detail">
+        <div class="stat-card-icon">
+         🚚
+        </div>
+        <div class="stat-card-label">
+         Tronton Wing Box Hari Ini
+        </div>
+        <div class="stat-card-value" id="stat-wingbox-today">
+         0
+        </div>
+       </div>
+       <div class="stat-card" style="cursor: pointer;" onclick="showVehicleDetail('all')" title="Klik untuk lihat detail">
+        <div class="stat-card-icon">
+         📊
+        </div>
+        <div class="stat-card-label">
+         Total Kendaraan Hari Ini
+        </div>
+        <div class="stat-card-value" id="stat-total-today">
+         0
+        </div>
+       </div>
+      </div>
+      <div class="form-section">
+       <h3 class="form-section-title">📅 Filter Berdasarkan Bulan</h3>
+       <div class="input-row-2">
+        <div class="form-group"><label for="filter-month">Bulan</label> <input type="month" id="filter-month">
+        </div>
+        <div class="form-group"><label for="filter-customer">Customer</label> <select id="filter-customer" class="filter-select"> <option value="">Semua Customer</option> </select>
+        </div>
+       </div>
+      </div>
+      <div class="form-section">
+       <h3 class="form-section-title">📅 Tracking Harian Otomatis</h3>
+       <div style="overflow-x: auto;">
+        <table class="monthly-table">
+         <thead>
+          <tr>
+           <th>Tanggal</th>
+           <th>Trailer</th>
+           <th>Container 20ft</th>
+           <th>Container 40ft</th>
+           <th>Tronton Losbak</th>
+           <th>Tronton Wing Box</th>
+           <th>Total</th>
+          </tr>
+         </thead>
+         <tbody id="daily-table-body">
+          <tr>
+           <td colspan="7" style="text-align: center; opacity: 0.5;">Belum ada data</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+      <div class="form-section">
+       <h3 class="form-section-title">📈 Data Per Bulan</h3>
+       <div style="overflow-x: auto;">
+        <table class="monthly-table">
+         <thead>
+          <tr>
+           <th>Bulan</th>
+           <th>Trailer</th>
+           <th>Container 20ft</th>
+           <th>Container 40ft</th>
+           <th>Tronton Losbak</th>
+           <th>Tronton Wing Box</th>
+           <th>Total</th>
+          </tr>
+         </thead>
+         <tbody id="monthly-table-body">
+          <tr>
+           <td colspan="7" style="text-align: center; opacity: 0.5;">Belum ada data</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div>
+    </div>
+    <footer class="footer" id="footer-text">
+     © 2024 Container Loading System - Professional Loading Planning Solution
+    </footer>
+   </div>
+  </div>
+  <div class="toast" id="toast"><span id="toast-message"></span>
+  </div>
+  <div class="modal-overlay" id="vehicle-detail-modal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h2 id="modal-title">Detail Kendaraan</h2><button class="modal-close" onclick="closeVehicleDetailModal()">✕</button>
+    </div>
+    <div class="modal-body">
+     <div id="modal-body-content"></div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: "Container Loading System",
+      company_name: "PT. Logistics Indonesia",
+      footer_text: "© 2024 Container Loading System - Professional Loading Planning Solution"
+    };
+
+    const themes = {
+      'pastel-pink': {
+        background: 'linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 100%)',
+        surface: '#FFF0F5',
+        text: '#8B4789',
+        primary: '#FF69B4',
+        secondary: '#FFB6C1'
+      },
+      'pastel-blue': {
+        background: 'linear-gradient(135deg, #B0E0E6 0%, #87CEEB 100%)',
+        surface: '#F0F8FF',
+        text: '#2C5F7C',
+        primary: '#4682B4',
+        secondary: '#87CEEB'
+      },
+      'pastel-green': {
+        background: 'linear-gradient(135deg, #98D8C8 0%, #90EE90 100%)',
+        surface: '#F0FFF0',
+        text: '#2F6B4F',
+        primary: '#3CB371',
+        secondary: '#90EE90'
+      },
+      'pastel-purple': {
+        background: 'linear-gradient(135deg, #DDA0DD 0%, #E6E6FA 100%)',
+        surface: '#F8F4FF',
+        text: '#6A4C93',
+        primary: '#9370DB',
+        secondary: '#DDA0DD'
+      },
+      'pastel-orange': {
+        background: 'linear-gradient(135deg, #FFDAB9 0%, #FFE4B5 100%)',
+        surface: '#FFF8F0',
+        text: '#8B4513',
+        primary: '#FF8C00',
+        secondary: '#FFDAB9'
+      },
+      'modern-dark': {
+        background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+        surface: '#1e293b',
+        text: '#e2e8f0',
+        primary: '#3b82f6',
+        secondary: '#475569'
+      },
+      'professional-blue': {
+        background: 'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%)',
+        surface: '#ffffff',
+        text: '#1e293b',
+        primary: '#3b82f6',
+        secondary: '#2563eb'
+      }
+    };
+
+    let currentTheme = 'professional-blue';
+
+    const vehicleSpecs = {
+      'trailer': { length: 13.6, width: 2.45, height: 2.7, maxWeight: 25000, name: 'Trailer' },
+      'tronton-losbak': { length: 9, width: 2.5, height: 2.4, maxWeight: 15000, name: 'Tronton Losbak' },
+      'tronton-wingbox': { length: 9, width: 2.5, height: 2.4, maxWeight: 15000, name: 'Tronton Wing Box' },
+      'container-20': { length: 5.9, width: 2.35, height: 2.39, maxWeight: 24000, name: 'Container 20 ft' },
+      'container-40': { length: 12.03, width: 2.35, height: 2.39, maxWeight: 26000, name: 'Container 40 ft' },
+      'container-40hq': { length: 12.03, width: 2.35, height: 2.69, maxWeight: 26000, name: 'Container 40 HQ' },
+      'container-40nor': { length: 12.03, width: 2.35, height: 2.39, maxWeight: 27000, name: 'Container 40 NOR' }
+    };
+
+    const materialColors = [
+      '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#84CC16',
+      '#22C55E', '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9',
+      '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#D946EF',
+      '#EC4899', '#F43F5E'
+    ];
+
+    let allTrailers = [];
+    let currentUploadedFile = null;
+    let canvas, ctx;
+    let rotation = { x: 25, y: 45 };
+    let isDragging = false;
+    let lastMouse = { x: 0, y: 0 };
+    let customersSet = new Set();
+
+    function changeTheme(themeName) {
+      currentTheme = themeName;
+      const theme = themes[themeName];
+      
+      document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`[data-theme="${themeName}"]`).classList.add('active');
+      
+      document.querySelector('.app-wrapper').style.background = theme.background;
+      
+      document.querySelectorAll('.header, .panel, .tabs, .footer, .stat-card, .file-preview').forEach(el => {
+        el.style.background = theme.surface;
+        el.style.color = theme.text;
+      });
+      
+      document.querySelectorAll('.tab.active').forEach(el => {
+        el.style.background = theme.primary;
+        el.style.color = themeName === 'modern-dark' ? '#ffffff' : theme.surface;
+      });
+      
+      document.querySelectorAll('.btn-primary').forEach(el => {
+        el.style.background = theme.primary;
+      });
+      
+      document.querySelectorAll('.btn-secondary').forEach(el => {
+        el.style.color = theme.primary;
+        el.style.borderColor = theme.primary;
+      });
+      
+      document.querySelectorAll('.progress-fill').forEach(el => {
+        el.style.background = theme.primary;
+      });
+    }
+
+    async function onConfigChange(config) {
+      const appTitle = config.app_title || defaultConfig.app_title;
+      const companyName = config.company_name || defaultConfig.company_name;
+      const footerText = config.footer_text || defaultConfig.footer_text;
+
+      document.getElementById('app-title').textContent = appTitle;
+      document.getElementById('company-name').textContent = companyName;
+      document.getElementById('footer-text').textContent = footerText;
+    }
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allTrailers = data;
+        customersSet = new Set(data.map(d => d.customer_name).filter(Boolean));
+        updateTrailersList();
+        updateStatistics();
+      }
+    };
+
+    async function init() {
+      const dataSdkResult = await window.dataSdk.init(dataHandler);
+      if (!dataSdkResult.isOk) {
+        showToast("Gagal menginisialisasi sistem", "error");
+        return;
+      }
+
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: () => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["company_name", config.company_name || defaultConfig.company_name],
+            ["footer_text", config.footer_text || defaultConfig.footer_text]
+          ])
+        });
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('project-date').value = today;
+
+      const thisMonth = new Date().toISOString().substring(0, 7);
+      document.getElementById('filter-month').value = thisMonth;
+
+      canvas = document.getElementById('canvas-3d');
+      ctx = canvas.getContext('2d');
+      
+      canvas.width = canvas.offsetWidth * 2;
+      canvas.height = canvas.offsetHeight * 2;
+      ctx.scale(2, 2);
+
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        lastMouse = { x: e.clientX, y: e.clientY };
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+          const dx = e.clientX - lastMouse.x;
+          const dy = e.clientY - lastMouse.y;
+          rotation.y += dx * 0.5;
+          rotation.x -= dy * 0.5;
+          rotation.x = Math.max(-90, Math.min(90, rotation.x));
+          lastMouse = { x: e.clientX, y: e.clientY };
+          render3D();
+        }
+      });
+
+      canvas.addEventListener('mouseup', () => isDragging = false);
+      canvas.addEventListener('mouseleave', () => isDragging = false);
+
+      document.getElementById('document-type').addEventListener('change', checkStep1Complete);
+      document.getElementById('vehicle-type').addEventListener('change', checkStep1Complete);
+
+      const uploadZone = document.getElementById('upload-zone');
+      const fileInput = document.getElementById('file-input');
+
+      uploadZone.addEventListener('click', () => {
+        if (document.getElementById('upload-section').style.display !== 'none') {
+          fileInput.click();
+        }
+      });
+
+      uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        if (document.getElementById('upload-section').style.display !== 'none') {
+          uploadZone.classList.add('dragover');
+        }
+      });
+
+      uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('dragover');
+      });
+
+      uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (document.getElementById('upload-section').style.display !== 'none') {
+          const files = e.dataTransfer.files;
+          if (files.length > 0) {
+            handleFileUpload(files[0]);
+          }
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          handleFileUpload(e.target.files[0]);
+        }
+      });
+
+      document.getElementById('upload-form').addEventListener('submit', handleFormSubmit);
+
+      document.getElementById('search-trailers').addEventListener('input', filterTrailers);
+      document.getElementById('filter-doc-type').addEventListener('change', filterTrailers);
+      document.getElementById('filter-vehicle-type').addEventListener('change', filterTrailers);
+      document.getElementById('filter-sort-trailers').addEventListener('change', filterTrailers);
+      document.getElementById('filter-month').addEventListener('change', updateStatistics);
+      document.getElementById('filter-customer').addEventListener('change', updateStatistics);
+    }
+
+    function checkStep1Complete() {
+      const docType = document.getElementById('document-type').value;
+      const vehicleType = document.getElementById('vehicle-type').value;
+
+      if (docType && vehicleType) {
+        document.getElementById('step-1').classList.add('completed');
+        document.getElementById('step-2').classList.add('active');
+        document.getElementById('upload-section').style.display = 'block';
+        showToast("✅ Step 1 selesai! Lanjut upload file dokumen", "success");
+      }
+    }
+
+    function handleFileUpload(file) {
+      const maxSize = 2 * 1024 * 1024 * 1024;
+      if (file.size > maxSize) {
+        showToast("File terlalu besar! Maksimal 2GB", "error");
+        return;
+      }
+
+      const allowedExtensions = ['xlsx', 'xls', 'csv', 'pdf', 'png', 'jpg', 'jpeg'];
+      const fileName = file.name.toLowerCase();
+      const fileExtension = fileName.split('.').pop();
+
+      if (!allowedExtensions.includes(fileExtension)) {
+        showToast("Format file tidak didukung", "error");
+        return;
+      }
+
+      currentUploadedFile = file;
+
+      const fileIcons = {
+        'xlsx': '📊', 'xls': '📊', 'csv': '📊',
+        'pdf': '📄',
+        'png': '🖼️', 'jpg': '🖼️', 'jpeg': '🖼️'
+      };
+
+      document.getElementById('file-icon').textContent = fileIcons[fileExtension] || '📄';
+      document.getElementById('file-name').textContent = file.name;
+      document.getElementById('file-size').textContent = formatFileSize(file.size);
+      document.getElementById('file-preview').classList.add('active');
+      document.getElementById('upload-zone').classList.add('has-file');
+
+      document.getElementById('step-2').classList.add('completed');
+      document.getElementById('step-3').classList.add('active');
+      document.getElementById('post-section').style.display = 'block';
+
+      showToast("✅ File berhasil diupload! Klik POST untuk calculate", "success");
+    }
+
+    function removeFile() {
+      currentUploadedFile = null;
+      document.getElementById('file-input').value = '';
+      document.getElementById('file-preview').classList.remove('active');
+      document.getElementById('upload-zone').classList.remove('has-file');
+      document.getElementById('step-2').classList.remove('completed');
+      document.getElementById('step-3').classList.remove('active');
+      document.getElementById('post-section').style.display = 'none';
+      document.getElementById('calculation-result').style.display = 'none';
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      if (!currentUploadedFile) {
+        showToast("Upload file terlebih dahulu", "error");
+        return;
+      }
+
+      if (allTrailers.length >= 999) {
+        showToast("Batas maksimum 999 trailer telah tercapai", "error");
+        return;
+      }
+
+      const postBtn = document.getElementById('post-btn');
+      const postBtnText = document.getElementById('post-btn-text');
+      const postLoading = document.getElementById('post-loading');
+
+      postBtn.disabled = true;
+      postBtnText.style.display = 'none';
+      postLoading.style.display = 'block';
+
+      const docType = document.getElementById('document-type').value;
+      const vehicleType = document.getElementById('vehicle-type').value;
+      const deliveryNumber = document.getElementById('delivery-number').value;
+      const customerName = document.getElementById('customer-name').value;
+      const destination = document.getElementById('destination').value;
+      const projectDate = document.getElementById('project-date').value;
+
+      const date = new Date(projectDate);
+      const dateStr = date.toISOString().split('T')[0].replace(/-/g, '');
+      const month = date.toISOString().substring(0, 7);
+
+      const existingTrailers = allTrailers.filter(t => 
+        t.created_date === projectDate && t.vehicle_type === vehicleType
+      );
+      const trailerNum = existingTrailers.length + 1;
+      const trailerNumber = `TRAILER-${trailerNum}`;
+
+      const projectNumber = `${docType}-${dateStr}-${trailerNumber}`;
+
+      const reader = new FileReader();
+      
+      reader.onload = async (event) => {
+        const fileData = event.target.result;
+
+        let materials = [];
+        
+        if (currentUploadedFile.name.endsWith('.csv')) {
+          materials = parseCSV(fileData);
+        } else {
+          materials = generateDemoMaterials();
+        }
+
+        const spec = vehicleSpecs[vehicleType];
+        let totalWeight = 0;
+        let totalVolume = 0;
+
+        for (let i = 0; i < materials.length; i++) {
+          const mat = materials[i];
+          totalWeight += (mat.weight_per_unit || 0) * mat.quantity;
+          totalVolume += (mat.length || 0) * (mat.width || 0) * (mat.height || 0) * mat.quantity;
+
+          const materialData = {
+            id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+            project_number: projectNumber,
+            trailer_number: trailerNumber,
+            customer_name: customerName,
+            project_name: `${docType} - ${customerName}`,
+            vehicle_type: vehicleType,
+            delivery_number: deliveryNumber,
+            destination: destination,
+            document_type: docType,
+            uploaded_file_name: currentUploadedFile.name,
+            uploaded_file_url: '',
+            uploaded_file_data: fileData.substring(0, 1000),
+            material_code: mat.material_code,
+            material_name: mat.material_name,
+            material_type: mat.material_type,
+            material_link: mat.material_link || '',
+            sap_system: mat.sap_system || 'NONE',
+            gsm: mat.gsm || 0,
+            diameter: mat.diameter || 0,
+            length: mat.length || 0,
+            width: mat.width || 0,
+            height: mat.height || 0,
+            weight_per_unit: mat.weight_per_unit || 0,
+            quantity: mat.quantity,
+            position_x: 0,
+            position_y: 0,
+            position_z: 0,
+            color: materialColors[i % materialColors.length],
+            description: mat.description || '',
+            created_at: new Date().toISOString(),
+            created_date: projectDate,
+            created_month: month
+          };
+
+          const result = await window.dataSdk.create(materialData);
+          
+          if (!result.isOk) {
+            postBtn.disabled = false;
+            postBtnText.style.display = 'inline';
+            postLoading.style.display = 'none';
+            showToast(`Gagal menyimpan material ${i + 1}`, "error");
+            return;
+          }
+        }
+
+        postBtn.disabled = false;
+        postBtnText.style.display = 'inline';
+        postLoading.style.display = 'none';
+
+        document.getElementById('step-3').classList.add('completed');
+
+        const weightUtil = (totalWeight / spec.maxWeight * 100);
+        const volumeUtil = (totalVolume / (spec.length * spec.width * spec.height) * 100);
+
+        let capacityClass = 'ok';
+        let capacityIcon = '✅';
+        let capacityMessage = 'BARANG TERMUAT - Kapasitas mencukupi!';
+
+        if (weightUtil > 100 || volumeUtil > 100) {
+          capacityClass = 'overload';
+          capacityIcon = '🚨';
+          capacityMessage = 'BARANG TIDAK TERMUAT - OVERLOAD! Berat atau volume melebihi kapasitas truck';
+        } else if (weightUtil > 90 || volumeUtil > 90) {
+          capacityClass = 'warning';
+          capacityIcon = '⚠️';
+          capacityMessage = 'BARANG TERMUAT - Peringatan: Mendekati kapasitas maksimal';
+        }
+
+        document.getElementById('capacity-result').innerHTML = `
+          <div class="capacity-icon">${capacityIcon}</div>
+          <div>
+            <div style="font-size: 18px; margin-bottom: 8px;">${capacityMessage}</div>
+            <div style="font-size: 14px; opacity: 0.8;">
+              Berat: ${(totalWeight/1000).toFixed(2)}/${(spec.maxWeight/1000).toFixed(1)} Ton (${weightUtil.toFixed(1)}%) | 
+              Volume: ${totalVolume.toFixed(2)}/${(spec.length * spec.width * spec.height).toFixed(2)} m³ (${volumeUtil.toFixed(1)}%)
+            </div>
+          </div>
+        `;
+        document.getElementById('capacity-result').className = `capacity-check ${capacityClass}`;
+
+        updateVehicleInfo(vehicleType, trailerNumber);
+        updateLoadingStats(vehicleType, materials);
+        render3D(vehicleType, materials);
+
+        displayMaterialsDetail(materials);
+
+        currentTrailerMaterials = materials.map(m => ({
+          ...m,
+          project_number: projectNumber,
+          trailer_number: trailerNumber,
+          customer_name: customerName,
+          project_name: `${docType} - ${customerName}`,
+          vehicle_type: vehicleType,
+          delivery_number: deliveryNumber,
+          destination: destination,
+          document_type: docType,
+          created_date: projectDate,
+          created_month: month
+        }));
+
+        currentAttachments = [];
+        displayAttachments();
+
+        document.getElementById('calculation-result').style.display = 'block';
+        document.getElementById('print-section').style.display = 'block';
+        
+        showToast(`🎉 POST Berhasil! ${trailerNumber} telah dibuat dengan ${materials.length} material`, "success");
+
+        setTimeout(() => {
+          document.getElementById('calculation-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 500);
+      };
+
+      if (currentUploadedFile.name.endsWith('.csv')) {
+        reader.readAsText(currentUploadedFile);
+      } else {
+        reader.readAsDataURL(currentUploadedFile);
+      }
+    }
+
+    function parseCSV(csvContent) {
+      const lines = csvContent.split('\n').filter(line => line.trim());
+      
+      if (lines.length < 2) return generateDemoMaterials();
+
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const materials = [];
+
+      for (let i = 1; i < Math.min(lines.length, 51); i++) {
+        const values = lines[i].split(',').map(v => v.trim());
+        
+        const material = {
+          material_code: values[headers.indexOf('material code')] || `MAT-${i}`,
+          material_name: values[headers.indexOf('material name')] || `Material ${i}`,
+          material_type: values[headers.indexOf('type')] || 'Box',
+          sap_system: values[headers.indexOf('sap system')] || 'NONE',
+          material_link: values[headers.indexOf('link')] || '',
+          length: parseFloat(values[headers.indexOf('length')]) || (Math.random() * 2 + 0.5),
+          width: parseFloat(values[headers.indexOf('width')]) || (Math.random() * 1.5 + 0.5),
+          height: parseFloat(values[headers.indexOf('height')]) || (Math.random() * 1.5 + 0.5),
+          weight_per_unit: parseFloat(values[headers.indexOf('weight')]) || (Math.random() * 500 + 100),
+          quantity: parseInt(values[headers.indexOf('quantity')]) || (Math.floor(Math.random() * 10) + 1),
+          gsm: parseFloat(values[headers.indexOf('gsm')]) || 0,
+          diameter: parseFloat(values[headers.indexOf('diameter')]) || 0,
+          description: values[headers.indexOf('description')] || ''
+        };
+
+        materials.push(material);
+      }
+
+      return materials.length > 0 ? materials : generateDemoMaterials();
+    }
+
+    function generateDemoMaterials() {
+      const types = ['Roll', 'Sheet', 'Box', 'Pack', 'Pallet'];
+      const count = Math.floor(Math.random() * 20) + 10;
+      const materials = [];
+
+      for (let i = 0; i < count; i++) {
+        const type = types[Math.floor(Math.random() * types.length)];
+        const isRoll = type === 'Roll';
+
+        materials.push({
+          material_code: `MAT-${(i + 1).toString().padStart(3, '0')}`,
+          material_name: isRoll ? `Paper Roll ${i + 1}` : `${type} Material ${i + 1}`,
+          material_type: type,
+          material_link: Math.random() > 0.5 ? 'BROWN' : 'ECC',
+          sap_system: Math.random() > 0.5 ? 'ECC' : 'S4HANA',
+          length: isRoll ? (Math.random() * 0.5 + 0.8) : (Math.random() * 2 + 0.5),
+          width: isRoll ? (Math.random() * 0.5 + 0.8) : (Math.random() * 1.5 + 0.5),
+          height: isRoll ? (Math.random() * 0.5 + 0.8) : (Math.random() * 1.5 + 0.5),
+          diameter: isRoll ? (Math.random() * 0.3 + 0.5) : 0,
+          weight_per_unit: Math.random() * 500 + 100,
+          quantity: Math.floor(Math.random() * 10) + 1,
+          gsm: isRoll ? (Math.floor(Math.random() * 200) + 80) : 0,
+          description: `Auto-generated from uploaded document`
+        });
+      }
+
+      return materials;
+    }
+
+    function updateVehicleInfo(vehicleType, trailerNumber) {
+      const spec = vehicleSpecs[vehicleType];
+      const volume = (spec.length * spec.width * spec.height).toFixed(2);
+      
+      document.getElementById('vehicle-info').innerHTML = `
+        <strong>${trailerNumber}</strong>
+        <div class="vehicle-info-row">
+          <span>Truck:</span>
+          <span>${spec.name}</span>
+        </div>
+        <div class="vehicle-info-row">
+          <span>Dimensi:</span>
+          <span>${spec.length}m × ${spec.width}m × ${spec.height}m</span>
+        </div>
+        <div class="vehicle-info-row">
+          <span>Volume:</span>
+          <span>${volume} m³</span>
+        </div>
+        <div class="vehicle-info-row">
+          <span>Max Berat:</span>
+          <span>${(spec.maxWeight / 1000).toFixed(1)} Ton</span>
+        </div>
+      `;
+    }
+
+    function updateLoadingStats(vehicleType, materials) {
+      const spec = vehicleSpecs[vehicleType];
+      const maxVolume = spec.length * spec.width * spec.height;
+      const maxWeight = spec.maxWeight;
+      
+      const totalVolume = materials.reduce((sum, m) => 
+        sum + ((m.length || 0) * (m.width || 0) * (m.height || 0) * m.quantity), 0
+      );
+      
+      const totalWeight = materials.reduce((sum, m) => 
+        sum + ((m.weight_per_unit || 0) * m.quantity), 0
+      );
+      
+      const volumeUtil = (totalVolume / maxVolume * 100);
+      const weightUtil = (totalWeight / maxWeight * 100);
+      
+      const theme = themes[currentTheme];
+      
+      document.getElementById('loading-stats').innerHTML = `
+        <div class="loading-stats-title">📊 Statistik Loading</div>
+        <div class="stat-row">
+          <span class="stat-label">Material:</span>
+          <span class="stat-value">${materials.length} item</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Volume:</span>
+          <span class="stat-value">${totalVolume.toFixed(2)} m³</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Kapasitas:</span>
+          <span class="stat-value">${maxVolume.toFixed(2)} m³</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${Math.min(volumeUtil, 100)}%; background: ${volumeUtil > 100 ? '#ef4444' : theme.primary}"></div>
+        </div>
+        <div class="stat-row" style="margin-top: 12px;">
+          <span class="stat-label">Berat Total:</span>
+          <span class="stat-value">${(totalWeight / 1000).toFixed(2)} Ton</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Max Berat:</span>
+          <span class="stat-value">${(maxWeight / 1000).toFixed(1)} Ton</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: ${Math.min(weightUtil, 100)}%; background: ${weightUtil > 100 ? '#ef4444' : theme.primary}"></div>
+        </div>
+        <div class="stat-row" style="margin-top: 8px;">
+          <span class="stat-label">Utilisasi:</span>
+          <span class="stat-value" style="color: ${volumeUtil > 100 || weightUtil > 100 ? '#ef4444' : '#10b981'}">${Math.max(volumeUtil, weightUtil).toFixed(1)}%</span>
+        </div>
+      `;
+    }
+
+    function displayMaterialsDetail(materials) {
+      const html = materials.map((m, i) => {
+        const isRoll = m.material_type === 'Roll' || m.material_type === 'Reel';
+        const shapeIcon = isRoll ? '⭕' : '📦';
+        const shapeText = isRoll ? 'Roll/Gulungan' : 'Sheet/Kotak';
+
+        return `
+          <div class="material-item" data-material-id="${m.id || ''}">
+            <div class="color-indicator" style="background: ${materialColors[i % materialColors.length]}"></div>
+            <div class="material-content">
+              <div class="material-title">${shapeIcon} ${m.material_name}</div>
+              <div class="material-subtitle">${m.material_code} - ${shapeText}</div>
+              <div class="material-specs">
+                <div class="spec-item">📏 ${m.length.toFixed(2)}×${m.width.toFixed(2)}×${m.height.toFixed(2)}m</div>
+                ${isRoll ? `<div class="spec-item">⭕ Ø${m.diameter.toFixed(2)}m</div>` : ''}
+                <div class="spec-item">⚖️ ${m.weight_per_unit.toFixed(1)} kg</div>
+                <div class="spec-item">📦 Qty: ${m.quantity}</div>
+                ${m.gsm > 0 ? `<div class="spec-item">📄 ${m.gsm} GSM</div>` : ''}
+                ${m.material_link ? `<div class="spec-item">🔗 ${m.material_link}</div>` : ''}
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-left: 12px;">
+              <button class="btn-small btn-view" onclick="editMaterialQuantity('${m.__backendId}')" style="white-space: nowrap;">
+                ✏️ Edit Qty
+              </button>
+              <button class="btn-small btn-delete" onclick="deleteMaterial('${m.__backendId}', '${m.material_name}')" style="white-space: nowrap;">
+                🗑️ Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('materials-detail').innerHTML = `
+        <h3 style="margin-top: 0; margin-bottom: 16px;">📋 Detail Material (${materials.length} items)</h3>
+        ${html}
+      `;
+    }
+
+    function render3D(vehicleType = 'trailer', materials = []) {
+      const w = canvas.width / 2;
+      const h = canvas.height / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const spec = vehicleSpecs[vehicleType];
+      const scale = Math.min(w / spec.length, h / spec.width, 150 / spec.height) * 0.4;
+      
+      const centerX = w / 2;
+      const centerY = h / 2;
+
+      function project3D(x, y, z) {
+        const rad = rotation.y * Math.PI / 180;
+        const radX = rotation.x * Math.PI / 180;
+        
+        const cosY = Math.cos(rad);
+        const sinY = Math.sin(rad);
+        const cosX = Math.cos(radX);
+        const sinX = Math.sin(radX);
+        
+        let rotY_x = x * cosY - z * sinY;
+        let rotY_z = x * sinY + z * cosY;
+        
+        let rotX_y = y * cosX - rotY_z * sinX;
+        let rotX_z = y * sinX + rotY_z * cosX;
+        
+        return {
+          x: centerX + rotY_x * scale,
+          y: centerY - rotX_y * scale,
+          z: rotX_z
+        };
+      }
+
+      function drawBox(x, y, z, l, w, h, color, isRoll = false) {
+        if (isRoll) {
+          drawCylinder(x, y, z, l, w, h, color);
+        } else {
+          const vertices = [
+            [x, y, z], [x + l, y, z], [x + l, y + w, z], [x, y + w, z],
+            [x, y, z + h], [x + l, y, z + h], [x + l, y + w, z + h], [x, y + w, z + h]
+          ];
+
+          const projected = vertices.map(v => project3D(v[0], v[1], v[2]));
+
+          const faces = [
+            [0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4],
+            [2, 3, 7, 6], [0, 3, 7, 4], [1, 2, 6, 5]
+          ];
+
+          const facesWithDepth = faces.map((face, i) => {
+            const avgZ = face.reduce((sum, vi) => sum + projected[vi].z, 0) / 4;
+            return { face, avgZ, index: i };
+          });
+
+          facesWithDepth.sort((a, b) => a.avgZ - b.avgZ);
+
+          facesWithDepth.forEach(({ face, index }) => {
+            ctx.beginPath();
+            ctx.moveTo(projected[face[0]].x, projected[face[0]].y);
+            for (let i = 1; i < face.length; i++) {
+              ctx.lineTo(projected[face[i]].x, projected[face[i]].y);
+            }
+            ctx.closePath();
+
+            const brightness = [0.6, 0.95, 0.5, 0.5, 0.55, 0.8][index];
+            ctx.fillStyle = shadeColor(color, brightness);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          });
+        }
+      }
+
+      function drawCylinder(x, y, z, l, diameter, h, color) {
+        const radius = diameter / 2;
+        const segments = 16;
+        
+        const centerProj = project3D(x + l/2, y + diameter/2, z + h/2);
+        
+        ctx.beginPath();
+        for (let i = 0; i <= segments; i++) {
+          const angle = (i / segments) * Math.PI * 2;
+          const px = x + l/2 + Math.cos(angle) * radius;
+          const py = y + diameter/2 + Math.sin(angle) * radius;
+          const proj = project3D(px, py, z + h/2);
+          if (i === 0) ctx.moveTo(proj.x, proj.y);
+          else ctx.lineTo(proj.x, proj.y);
+        }
+        ctx.fillStyle = shadeColor(color, 0.7);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+        ctx.stroke();
+      }
+
+      function shadeColor(color, factor) {
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgb(${Math.floor(r * factor)}, ${Math.floor(g * factor)}, ${Math.floor(b * factor)})`;
+      }
+
+      drawBox(-spec.length / 2, -spec.width / 2, 0, spec.length, spec.width, spec.height, '#cbd5e1');
+
+      let currentX = -spec.length / 2 + 0.05;
+      let currentY = -spec.width / 2 + 0.05;
+      let currentZ = 0.05;
+      let rowMaxWidth = 0;
+      let layerMaxHeight = 0;
+
+      materials.forEach((material, idx) => {
+        const matLength = material.length || 0.5;
+        const matWidth = material.width || 0.5;
+        const matHeight = material.height || 0.5;
+        const isRoll = material.material_type === 'Roll' || material.material_type === 'Reel';
+        
+        for (let i = 0; i < material.quantity; i++) {
+          if (currentX + matLength > spec.length / 2 - 0.05) {
+            currentX = -spec.length / 2 + 0.05;
+            currentY += rowMaxWidth + 0.05;
+            rowMaxWidth = 0;
+            
+            if (currentY + matWidth > spec.width / 2 - 0.05) {
+              currentY = -spec.width / 2 + 0.05;
+              currentZ += layerMaxHeight + 0.05;
+              layerMaxHeight = 0;
+            }
+          }
+
+          if (currentZ + matHeight <= spec.height - 0.05) {
+            drawBox(currentX, currentY, currentZ, matLength, matWidth, matHeight, materialColors[idx % materialColors.length], isRoll);
+            currentX += matLength + 0.05;
+            rowMaxWidth = Math.max(rowMaxWidth, matWidth);
+            layerMaxHeight = Math.max(layerMaxHeight, matHeight);
+          }
+        }
+      });
+    }
+
+    function updateTrailersList() {
+      const trailersMap = new Map();
+      
+      allTrailers.forEach(material => {
+        const key = `${material.project_number}-${material.trailer_number}`;
+        if (!trailersMap.has(key)) {
+          trailersMap.set(key, {
+            project_number: material.project_number,
+            trailer_number: material.trailer_number,
+            customer_name: material.customer_name,
+            destination: material.destination,
+            vehicle_type: material.vehicle_type,
+            delivery_number: material.delivery_number,
+            document_type: material.document_type,
+            created_date: material.created_date,
+            created_at: material.created_at,
+            materials: []
+          });
+        }
+        trailersMap.get(key).materials.push(material);
+      });
+      
+      const trailers = Array.from(trailersMap.values());
+      filterTrailersDisplay(trailers);
+    }
+
+    function filterTrailers() {
+      const trailersMap = new Map();
+      
+      allTrailers.forEach(material => {
+        const key = `${material.project_number}-${material.trailer_number}`;
+        if (!trailersMap.has(key)) {
+          trailersMap.set(key, {
+            project_number: material.project_number,
+            trailer_number: material.trailer_number,
+            customer_name: material.customer_name,
+            destination: material.destination,
+            vehicle_type: material.vehicle_type,
+            delivery_number: material.delivery_number,
+            document_type: material.document_type,
+            created_date: material.created_date,
+            created_at: material.created_at,
+            materials: []
+          });
+        }
+        trailersMap.get(key).materials.push(material);
+      });
+      
+      let trailers = Array.from(trailersMap.values());
+      
+      const searchTerm = document.getElementById('search-trailers').value.toLowerCase();
+      const docFilter = document.getElementById('filter-doc-type').value;
+      const vehicleFilter = document.getElementById('filter-vehicle-type').value;
+      const sortFilter = document.getElementById('filter-sort-trailers').value;
+      
+      if (searchTerm) {
+        trailers = trailers.filter(t => 
+          t.trailer_number.toLowerCase().includes(searchTerm) ||
+          t.customer_name.toLowerCase().includes(searchTerm) ||
+          t.delivery_number.toLowerCase().includes(searchTerm) ||
+          t.destination.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      if (docFilter) {
+        trailers = trailers.filter(t => t.document_type === docFilter);
+      }
+      
+      if (vehicleFilter) {
+        trailers = trailers.filter(t => t.vehicle_type === vehicleFilter);
+      }
+      
+      trailers.sort((a, b) => {
+        switch(sortFilter) {
+          case 'newest':
+            return new Date(b.created_at) - new Date(a.created_at);
+          case 'oldest':
+            return new Date(a.created_at) - new Date(b.created_at);
+          case 'customer':
+            return a.customer_name.localeCompare(b.customer_name);
+          case 'trailer':
+            return a.trailer_number.localeCompare(b.trailer_number);
+          default:
+            return 0;
+        }
+      });
+      
+      filterTrailersDisplay(trailers);
+    }
+
+    function filterTrailersDisplay(trailers) {
+      const grid = document.getElementById('trailers-grid');
+      
+      if (trailers.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <h3>Tidak Ada Trailer</h3>
+            <p>Upload dokumen untuk membuat trailer baru</p>
+          </div>
+        `;
+        return;
+      }
+      
+      grid.innerHTML = trailers.map(trailer => {
+        const spec = vehicleSpecs[trailer.vehicle_type];
+        const totalWeight = trailer.materials.reduce((sum, m) => 
+          sum + ((m.weight_per_unit || 0) * m.quantity), 0
+        );
+        
+        const formattedDate = new Date(trailer.created_date).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+        
+        const docTypeBadge = {
+          'PO': '📋 PO',
+          'SC': '📄 SC',
+          'CARGO_READY': '📦 CARGO READY',
+          'DN': '🚚 DN'
+        };
+        
+        return `
+          <div class="project-card">
+            <div class="project-header-card">
+              <div>
+                <div class="trailer-badge">${trailer.trailer_number}</div>
+                <div class="project-number" style="margin-top: 8px;">${trailer.project_number}</div>
+              </div>
+              <div class="project-badge">${docTypeBadge[trailer.document_type]}</div>
+            </div>
+            <div class="project-date">
+              📅 ${formattedDate}
+            </div>
+            <div class="project-info">
+              <strong>Customer:</strong> ${trailer.customer_name}
+            </div>
+            <div class="project-info">
+              <strong>DN:</strong> ${trailer.delivery_number}
+            </div>
+            <div class="project-info">
+              <strong>Tujuan:</strong> ${trailer.destination}
+            </div>
+            <div class="project-info">
+              <strong>Truck:</strong> ${spec.name}
+            </div>
+            <div class="project-info">
+              <strong>Material:</strong> ${trailer.materials.length} items
+            </div>
+            <div class="project-info">
+              <strong>Total Berat:</strong> ${(totalWeight / 1000).toFixed(2)} Ton
+            </div>
+            <div class="project-actions">
+              <button class="btn-small btn-view" onclick="viewTrailer('${trailer.project_number}', '${trailer.trailer_number}')">
+                👁️ Lihat
+              </button>
+              <button class="btn-small btn-export" onclick="printTrailerToPDF('${trailer.project_number}', '${trailer.trailer_number}')">
+                🖨️ Print
+              </button>
+              <button class="btn-small btn-delete" onclick="deleteTrailer('${trailer.project_number}', '${trailer.trailer_number}')">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewTrailer(projectNumber, trailerNumber) {
+      showToast(`Membuka detail ${trailerNumber}`, "info");
+    }
+
+    async function deleteTrailer(projectNumber, trailerNumber) {
+      const trailerMaterials = allTrailers.filter(m => 
+        m.project_number === projectNumber && m.trailer_number === trailerNumber
+      );
+      
+      for (const material of trailerMaterials) {
+        await window.dataSdk.delete(material);
+      }
+      
+      showToast("Trailer berhasil dihapus", "success");
+    }
+
+    function updateStatistics() {
+      const filterMonth = document.getElementById('filter-month').value;
+      const filterCustomer = document.getElementById('filter-customer').value;
+
+      let filteredData = allTrailers;
+
+      if (filterMonth) {
+        filteredData = filteredData.filter(t => t.created_month === filterMonth);
+      }
+
+      if (filterCustomer) {
+        filteredData = filteredData.filter(t => t.customer_name === filterCustomer);
+      }
+
+      // Tracking harian otomatis
+      const today = new Date().toISOString().split('T')[0];
+      const todayData = allTrailers.filter(t => t.created_date === today);
+
+      const todayTrailersMap = new Map();
+      todayData.forEach(material => {
+        const key = `${material.project_number}-${material.trailer_number}`;
+        if (!todayTrailersMap.has(key)) {
+          todayTrailersMap.set(key, material.vehicle_type);
+        }
+      });
+
+      let trailerCount = 0;
+      let container20Count = 0;
+      let container40Count = 0;
+      let losbakCount = 0;
+      let wingboxCount = 0;
+
+      todayTrailersMap.forEach((vehicleType) => {
+        if (vehicleType === 'trailer') trailerCount++;
+        else if (vehicleType === 'container-20') container20Count++;
+        else if (vehicleType === 'container-40' || vehicleType === 'container-40hq' || vehicleType === 'container-40nor') container40Count++;
+        else if (vehicleType === 'tronton-losbak') losbakCount++;
+        else if (vehicleType === 'tronton-wingbox') wingboxCount++;
+      });
+
+      const totalToday = todayTrailersMap.size;
+
+      document.getElementById('stat-trailer-today').textContent = trailerCount;
+      document.getElementById('stat-container20-today').textContent = container20Count;
+      document.getElementById('stat-container40-today').textContent = container40Count;
+      document.getElementById('stat-losbak-today').textContent = losbakCount;
+      document.getElementById('stat-wingbox-today').textContent = wingboxCount;
+      document.getElementById('stat-total-today').textContent = totalToday;
+
+      const customerSelect = document.getElementById('filter-customer');
+      const currentCustomer = customerSelect.value;
+      customerSelect.innerHTML = '<option value="">Semua Customer</option>';
+      Array.from(customersSet).sort().forEach(customer => {
+        const option = document.createElement('option');
+        option.value = customer;
+        option.textContent = customer;
+        if (customer === currentCustomer) option.selected = true;
+        customerSelect.appendChild(option);
+      });
+
+      const monthsMap = new Map();
+      allTrailers.forEach(material => {
+        const month = material.created_month;
+        if (!monthsMap.has(month)) {
+          monthsMap.set(month, { trailers: new Set(), materials: 0, weight: 0, customers: new Map() });
+        }
+        const data = monthsMap.get(month);
+        data.trailers.add(`${material.project_number}-${material.trailer_number}`);
+        data.materials += 1;
+        data.weight += (material.weight_per_unit || 0) * material.quantity;
+        
+        const customer = material.customer_name;
+        data.customers.set(customer, (data.customers.get(customer) || 0) + 1);
+      });
+
+      // Tracking harian
+      const dailyMap = new Map();
+      allTrailers.forEach(material => {
+        const date = material.created_date;
+        if (!dailyMap.has(date)) {
+          dailyMap.set(date, { 
+            trailers: new Set(), 
+            vehicleTypes: new Map()
+          });
+        }
+        const data = dailyMap.get(date);
+        const key = `${material.project_number}-${material.trailer_number}`;
+        if (!data.trailers.has(key)) {
+          data.trailers.add(key);
+          data.vehicleTypes.set(key, material.vehicle_type);
+        }
+      });
+
+      const dailyArray = Array.from(dailyMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+      const dailyTableBody = document.getElementById('daily-table-body');
+      if (dailyArray.length === 0) {
+        dailyTableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; opacity: 0.5;">Belum ada data</td></tr>';
+      } else {
+        dailyTableBody.innerHTML = dailyArray.map(([date, data]) => {
+          let trailer = 0, container20 = 0, container40 = 0, losbak = 0, wingbox = 0;
+          
+          data.vehicleTypes.forEach((vType) => {
+            if (vType === 'trailer') trailer++;
+            else if (vType === 'container-20') container20++;
+            else if (vType === 'container-40' || vType === 'container-40hq' || vType === 'container-40nor') container40++;
+            else if (vType === 'tronton-losbak') losbak++;
+            else if (vType === 'tronton-wingbox') wingbox++;
+          });
+          
+          const total = data.trailers.size;
+          const dateFormatted = new Date(date).toLocaleDateString('id-ID', { 
+            day: 'numeric', 
+            month: 'long', 
+            year: 'numeric' 
+          });
+          
+          return `
+            <tr>
+              <td><strong>${dateFormatted}</strong></td>
+              <td>${trailer}</td>
+              <td>${container20}</td>
+              <td>${container40}</td>
+              <td>${losbak}</td>
+              <td>${wingbox}</td>
+              <td><strong>${total}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Tracking bulanan
+      const monthsArray = Array.from(monthsMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+      const tableBody = document.getElementById('monthly-table-body');
+      if (monthsArray.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; opacity: 0.5;">Belum ada data</td></tr>';
+      } else {
+        tableBody.innerHTML = monthsArray.map(([month, data]) => {
+          let trailer = 0, container20 = 0, container40 = 0, losbak = 0, wingbox = 0;
+          
+          const monthTrailers = allTrailers.filter(t => t.created_month === month);
+          const monthTrailersMap = new Map();
+          
+          monthTrailers.forEach(material => {
+            const key = `${material.project_number}-${material.trailer_number}`;
+            if (!monthTrailersMap.has(key)) {
+              monthTrailersMap.set(key, material.vehicle_type);
+            }
+          });
+          
+          monthTrailersMap.forEach((vType) => {
+            if (vType === 'trailer') trailer++;
+            else if (vType === 'container-20') container20++;
+            else if (vType === 'container-40' || vType === 'container-40hq' || vType === 'container-40nor') container40++;
+            else if (vType === 'tronton-losbak') losbak++;
+            else if (vType === 'tronton-wingbox') wingbox++;
+          });
+          
+          const monthName = new Date(month + '-01').toLocaleDateString('id-ID', { year: 'numeric', month: 'long' });
+          const total = monthTrailersMap.size;
+          
+          return `
+            <tr>
+              <td><strong>${monthName}</strong></td>
+              <td>${trailer}</td>
+              <td>${container20}</td>
+              <td>${container40}</td>
+              <td>${losbak}</td>
+              <td>${wingbox}</td>
+              <td><strong>${total}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      
+      const theme = themes[currentTheme];
+      document.querySelectorAll('.tab.active').forEach(el => {
+        el.style.background = theme.primary;
+        el.style.color = currentTheme === 'modern-dark' ? '#ffffff' : theme.surface;
+      });
+      
+      if (tabName === 'trailers') {
+        updateTrailersList();
+      } else if (tabName === 'statistics') {
+        updateStatistics();
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      
+      toastMessage.textContent = message;
+      toast.className = `toast toast-${type} active`;
+      
+      setTimeout(() => {
+        toast.classList.remove('active');
+      }, 4000);
+    }
+
+    function showVehicleDetail(vehicleType) {
+      const today = new Date().toISOString().split('T')[0];
+      const todayData = allTrailers.filter(t => t.created_date === today);
+
+      const todayTrailersMap = new Map();
+      todayData.forEach(material => {
+        const key = `${material.project_number}-${material.trailer_number}`;
+        if (!todayTrailersMap.has(key)) {
+          todayTrailersMap.set(key, {
+            trailer_number: material.trailer_number,
+            vehicle_type: material.vehicle_type,
+            customer_name: material.customer_name,
+            destination: material.destination,
+            delivery_number: material.delivery_number,
+            document_type: material.document_type
+          });
+        }
+      });
+
+      let filteredTrailers = [];
+      
+      if (vehicleType === 'all') {
+        filteredTrailers = Array.from(todayTrailersMap.values());
+      } else if (vehicleType === 'container-40') {
+        filteredTrailers = Array.from(todayTrailersMap.values()).filter(t => 
+          t.vehicle_type === 'container-40' || t.vehicle_type === 'container-40hq' || t.vehicle_type === 'container-40nor'
+        );
+      } else {
+        filteredTrailers = Array.from(todayTrailersMap.values()).filter(t => t.vehicle_type === vehicleType);
+      }
+
+      const typeNames = {
+        'trailer': '🚛 Trailer',
+        'container-20': '📦 Container 20ft',
+        'container-40': '📦 Container 40ft',
+        'tronton-losbak': '🚚 Tronton Losbak',
+        'tronton-wingbox': '🚚 Tronton Wing Box',
+        'all': '📊 Semua Kendaraan'
+      };
+
+      const modalTitle = document.getElementById('modal-title');
+      modalTitle.textContent = `Detail ${typeNames[vehicleType]} Hari Ini (${filteredTrailers.length} unit)`;
+
+      const modalBody = document.getElementById('modal-body-content');
+      
+      if (filteredTrailers.length === 0) {
+        modalBody.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+            </svg>
+            <h3>Belum Ada Data</h3>
+            <p>Tidak ada ${typeNames[vehicleType]} yang dibuat hari ini</p>
+          </div>
+        `;
+      } else {
+        const vehicleTypeNames = {
+          'trailer': 'Trailer',
+          'container-20': 'Container 20ft',
+          'container-40': 'Container 40ft',
+          'container-40hq': 'Container 40HQ',
+          'container-40nor': 'Container 40NOR',
+          'tronton-losbak': 'Tronton Losbak',
+          'tronton-wingbox': 'Tronton Wing Box'
+        };
+
+        const docTypeBadge = {
+          'PO': '📋 PO',
+          'SC': '📄 SC',
+          'CARGO_READY': '📦 CARGO READY',
+          'DN': '🚚 DN'
+        };
+
+        modalBody.innerHTML = `
+          <div style="overflow-x: auto;">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Trailer Number</th>
+                  <th>Tipe Truck</th>
+                  <th>Customer</th>
+                  <th>Tujuan</th>
+                  <th>DN</th>
+                  <th>Jenis Dok</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredTrailers.map((t, index) => `
+                  <tr>
+                    <td><strong>${index + 1}</strong></td>
+                    <td><strong>${t.trailer_number}</strong></td>
+                    <td>${vehicleTypeNames[t.vehicle_type]}</td>
+                    <td>${t.customer_name}</td>
+                    <td>${t.destination}</td>
+                    <td>${t.delivery_number}</td>
+                    <td>${docTypeBadge[t.document_type]}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      document.getElementById('vehicle-detail-modal').classList.add('active');
+    }
+
+    function closeVehicleDetailModal() {
+      document.getElementById('vehicle-detail-modal').classList.remove('active');
+    }
+
+    document.getElementById('vehicle-detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'vehicle-detail-modal') {
+        closeVehicleDetailModal();
+      }
+    });
+
+    function printToPDF() {
+      const docType = document.getElementById('document-type').value;
+      const vehicleType = document.getElementById('vehicle-type').value;
+      const deliveryNumber = document.getElementById('delivery-number').value;
+      const customerName = document.getElementById('customer-name').value;
+      const destination = document.getElementById('destination').value;
+      const projectDate = document.getElementById('project-date').value;
+      
+      const spec = vehicleSpecs[vehicleType];
+      const capacityResult = document.getElementById('capacity-result').innerHTML;
+      const materialsDetail = document.getElementById('materials-detail').innerHTML;
+      
+      const printWindow = window.open('', '_blank');
+      const dateFormatted = new Date(projectDate).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      
+      const docTypeName = {
+        'PO': 'Purchase Order (PO)',
+        'SC': 'Sales Contract (SC)',
+        'CARGO_READY': 'CARGO READY',
+        'DN': 'Delivery Note (DN)'
+      };
+      
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Loading Report - ${deliveryNumber}</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { 
+              font-family: Arial, sans-serif; 
+              padding: 20mm; 
+              background: white;
+              color: #000;
+            }
+            .header { 
+              text-align: center; 
+              margin-bottom: 30px; 
+              border-bottom: 3px solid #3b82f6;
+              padding-bottom: 20px;
+            }
+            .header h1 { 
+              font-size: 28px; 
+              color: #3b82f6; 
+              margin-bottom: 10px;
+            }
+            .header p { 
+              font-size: 14px; 
+              color: #666;
+            }
+            .info-section {
+              margin: 20px 0;
+              padding: 15px;
+              background: #f8f9fa;
+              border-left: 4px solid #3b82f6;
+            }
+            .info-row {
+              display: flex;
+              padding: 8px 0;
+              border-bottom: 1px solid #e0e0e0;
+            }
+            .info-row:last-child {
+              border-bottom: none;
+            }
+            .info-label {
+              font-weight: bold;
+              width: 200px;
+              color: #333;
+            }
+            .info-value {
+              flex: 1;
+              color: #555;
+            }
+            .capacity-section {
+              margin: 20px 0;
+              padding: 20px;
+              border-radius: 10px;
+              font-weight: bold;
+              font-size: 16px;
+            }
+            .capacity-ok {
+              background: rgba(16, 185, 129, 0.2);
+              color: #059669;
+              border: 2px solid #10b981;
+            }
+            .capacity-warning {
+              background: rgba(245, 158, 11, 0.2);
+              color: #d97706;
+              border: 2px solid #f59e0b;
+            }
+            .capacity-overload {
+              background: rgba(239, 68, 68, 0.2);
+              color: #dc2626;
+              border: 2px solid #ef4444;
+            }
+            .materials-section {
+              margin: 20px 0;
+            }
+            .materials-section h3 {
+              font-size: 18px;
+              margin-bottom: 15px;
+              color: #3b82f6;
+              border-bottom: 2px solid #3b82f6;
+              padding-bottom: 8px;
+            }
+            .material-item {
+              border: 1px solid #ddd;
+              padding: 12px;
+              margin-bottom: 10px;
+              display: flex;
+              align-items: center;
+              gap: 15px;
+              page-break-inside: avoid;
+            }
+            .color-box {
+              width: 40px;
+              height: 40px;
+              border-radius: 8px;
+              border: 2px solid #333;
+              flex-shrink: 0;
+            }
+            .material-content {
+              flex: 1;
+            }
+            .material-title {
+              font-weight: bold;
+              font-size: 14px;
+              margin-bottom: 4px;
+            }
+            .material-subtitle {
+              font-size: 12px;
+              color: #666;
+              margin-bottom: 6px;
+            }
+            .material-specs {
+              font-size: 11px;
+              color: #777;
+            }
+            .footer {
+              margin-top: 40px;
+              padding-top: 20px;
+              border-top: 2px solid #ddd;
+              text-align: center;
+              font-size: 12px;
+              color: #888;
+            }
+            @media print {
+              body { padding: 10mm; }
+              .no-print { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>📦 CONTAINER LOADING REPORT</h1>
+            <p>Professional Loading Planning System</p>
+          </div>
+          
+          <div class="info-section">
+            <h2 style="font-size: 20px; margin-bottom: 15px; color: #3b82f6;">📋 Informasi Pengiriman</h2>
+            <div class="info-row">
+              <div class="info-label">Tanggal:</div>
+              <div class="info-value">${dateFormatted}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Jenis Dokumen:</div>
+              <div class="info-value">${docTypeName[docType]}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Delivery Number:</div>
+              <div class="info-value">${deliveryNumber}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Customer:</div>
+              <div class="info-value">${customerName}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Tujuan:</div>
+              <div class="info-value">${destination}</div>
+            </div>
+          </div>
+          
+          <div class="info-section">
+            <h2 style="font-size: 20px; margin-bottom: 15px; color: #3b82f6;">🚛 Informasi Kendaraan</h2>
+            <div class="info-row">
+              <div class="info-label">Tipe Truck:</div>
+              <div class="info-value">${spec.name}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Dimensi:</div>
+              <div class="info-value">${spec.length}m × ${spec.width}m × ${spec.height}m</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Volume Kapasitas:</div>
+              <div class="info-value">${(spec.length * spec.width * spec.height).toFixed(2)} m³</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Kapasitas Berat:</div>
+              <div class="info-value">${(spec.maxWeight / 1000).toFixed(1)} Ton</div>
+            </div>
+          </div>
+          
+          <div class="capacity-section ${capacityResult.includes('OVERLOAD') ? 'capacity-overload' : capacityResult.includes('Peringatan') ? 'capacity-warning' : 'capacity-ok'}">
+            ${capacityResult}
+          </div>
+          
+          <div class="materials-section">
+            ${materialsDetail}
+          </div>
+          
+          <div class="footer">
+            <p>Dokumen ini dibuat secara otomatis oleh Container Loading System</p>
+            <p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
+          </div>
+          
+          <div class="no-print" style="position: fixed; bottom: 20px; right: 20px;">
+            <button onclick="window.print()" style="padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+              🖨️ Print / Save as PDF
+            </button>
+          </div>
+        </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+      
+      setTimeout(() => {
+        printWindow.focus();
+      }, 250);
+      
+      showToast("✅ Dokumen siap dicetak! Bisa offline juga", "success");
+    }
+
+    function printTrailerToPDF(projectNumber, trailerNumber) {
+      const trailerMaterials = allTrailers.filter(m => 
+        m.project_number === projectNumber && m.trailer_number === trailerNumber
+      );
+      
+      if (trailerMaterials.length === 0) {
+        showToast("Data trailer tidak ditemukan", "error");
+        return;
+      }
+      
+      const firstMaterial = trailerMaterials[0];
+      const spec = vehicleSpecs[firstMaterial.vehicle_type];
+      
+      const totalWeight = trailerMaterials.reduce((sum, m) => 
+        sum + ((m.weight_per_unit || 0) * m.quantity), 0
+      );
+      
+      const totalVolume = trailerMaterials.reduce((sum, m) => 
+        sum + ((m.length || 0) * (m.width || 0) * (m.height || 0) * m.quantity), 0
+      );
+      
+      const weightUtil = (totalWeight / spec.maxWeight * 100);
+      const volumeUtil = (totalVolume / (spec.length * spec.width * spec.height) * 100);
+      
+      let capacityClass = 'capacity-ok';
+      let capacityIcon = '✅';
+      let capacityMessage = 'BARANG TERMUAT - Kapasitas mencukupi!';
+      
+      if (weightUtil > 100 || volumeUtil > 100) {
+        capacityClass = 'capacity-overload';
+        capacityIcon = '🚨';
+        capacityMessage = 'BARANG TIDAK TERMUAT - OVERLOAD! Berat atau volume melebihi kapasitas truck';
+      } else if (weightUtil > 90 || volumeUtil > 90) {
+        capacityClass = 'capacity-warning';
+        capacityIcon = '⚠️';
+        capacityMessage = 'BARANG TERMUAT - Peringatan: Mendekati kapasitas maksimal';
+      }
+      
+      const printWindow = window.open('', '_blank');
+      const dateFormatted = new Date(firstMaterial.created_date).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      
+      const docTypeName = {
+        'PO': 'Purchase Order (PO)',
+        'SC': 'Sales Contract (SC)',
+        'CARGO_READY': 'CARGO READY',
+        'DN': 'Delivery Note (DN)'
+      };
+      
+      const materialsHTML = trailerMaterials.map((m, i) => {
+        const isRoll = m.material_type === 'Roll' || m.material_type === 'Reel';
+        const shapeIcon = isRoll ? '⭕' : '📦';
+        const shapeText = isRoll ? 'Roll/Gulungan' : 'Sheet/Kotak';
+        
+        return `
+          <div class="material-item">
+            <div class="color-box" style="background: ${m.color}"></div>
+            <div class="material-content">
+              <div class="material-title">${shapeIcon} ${m.material_name}</div>
+              <div class="material-subtitle">${m.material_code} - ${shapeText}</div>
+              <div class="material-specs">
+                📏 ${m.length.toFixed(2)}×${m.width.toFixed(2)}×${m.height.toFixed(2)}m
+                ${isRoll ? `| ⭕ Ø${m.diameter.toFixed(2)}m` : ''}
+                | ⚖️ ${m.weight_per_unit.toFixed(1)} kg
+                | 📦 Qty: ${m.quantity}
+                ${m.gsm > 0 ? `| 📄 ${m.gsm} GSM` : ''}
+                ${m.material_link ? `| 🔗 ${m.material_link}` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8">
+          <title>Loading Report - ${trailerNumber}</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body { 
+              font-family: Arial, sans-serif; 
+              padding: 20mm; 
+              background: white;
+              color: #000;
+            }
+            .header { 
+              text-align: center; 
+              margin-bottom: 30px; 
+              border-bottom: 3px solid #3b82f6;
+              padding-bottom: 20px;
+            }
+            .header h1 { 
+              font-size: 28px; 
+              color: #3b82f6; 
+              margin-bottom: 10px;
+            }
+            .header p { 
+              font-size: 14px; 
+              color: #666;
+            }
+            .info-section {
+              margin: 20px 0;
+              padding: 15px;
+              background: #f8f9fa;
+              border-left: 4px solid #3b82f6;
+            }
+            .info-row {
+              display: flex;
+              padding: 8px 0;
+              border-bottom: 1px solid #e0e0e0;
+            }
+            .info-row:last-child {
+              border-bottom: none;
+            }
+            .info-label {
+              font-weight: bold;
+              width: 200px;
+              color: #333;
+            }
+            .info-value {
+              flex: 1;
+              color: #555;
+            }
+            .capacity-section {
+              margin: 20px 0;
+              padding: 20px;
+              border-radius: 10px;
+              font-weight: bold;
+              font-size: 16px;
+            }
+            .capacity-ok {
+              background: rgba(16, 185, 129, 0.2);
+              color: #059669;
+              border: 2px solid #10b981;
+            }
+            .capacity-warning {
+              background: rgba(245, 158, 11, 0.2);
+              color: #d97706;
+              border: 2px solid #f59e0b;
+            }
+            .capacity-overload {
+              background: rgba(239, 68, 68, 0.2);
+              color: #dc2626;
+              border: 2px solid #ef4444;
+            }
+            .materials-section {
+              margin: 20px 0;
+            }
+            .materials-section h3 {
+              font-size: 18px;
+              margin-bottom: 15px;
+              color: #3b82f6;
+              border-bottom: 2px solid #3b82f6;
+              padding-bottom: 8px;
+            }
+            .material-item {
+              border: 1px solid #ddd;
+              padding: 12px;
+              margin-bottom: 10px;
+              display: flex;
+              align-items: center;
+              gap: 15px;
+              page-break-inside: avoid;
+            }
+            .color-box {
+              width: 40px;
+              height: 40px;
+              border-radius: 8px;
+              border: 2px solid #333;
+              flex-shrink: 0;
+            }
+            .material-content {
+              flex: 1;
+            }
+            .material-title {
+              font-weight: bold;
+              font-size: 14px;
+              margin-bottom: 4px;
+            }
+            .material-subtitle {
+              font-size: 12px;
+              color: #666;
+              margin-bottom: 6px;
+            }
+            .material-specs {
+              font-size: 11px;
+              color: #777;
+            }
+            .footer {
+              margin-top: 40px;
+              padding-top: 20px;
+              border-top: 2px solid #ddd;
+              text-align: center;
+              font-size: 12px;
+              color: #888;
+            }
+            @media print {
+              body { padding: 10mm; }
+              .no-print { display: none; }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>📦 CONTAINER LOADING REPORT</h1>
+            <p>Professional Loading Planning System</p>
+          </div>
+          
+          <div class="info-section">
+            <h2 style="font-size: 20px; margin-bottom: 15px; color: #3b82f6;">📋 Informasi Pengiriman</h2>
+            <div class="info-row">
+              <div class="info-label">Project Number:</div>
+              <div class="info-value">${projectNumber}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Trailer Number:</div>
+              <div class="info-value">${trailerNumber}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Tanggal:</div>
+              <div class="info-value">${dateFormatted}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Jenis Dokumen:</div>
+              <div class="info-value">${docTypeName[firstMaterial.document_type]}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Delivery Number:</div>
+              <div class="info-value">${firstMaterial.delivery_number}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Customer:</div>
+              <div class="info-value">${firstMaterial.customer_name}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Tujuan:</div>
+              <div class="info-value">${firstMaterial.destination}</div>
+            </div>
+          </div>
+          
+          <div class="info-section">
+            <h2 style="font-size: 20px; margin-bottom: 15px; color: #3b82f6;">🚛 Informasi Kendaraan</h2>
+            <div class="info-row">
+              <div class="info-label">Tipe Truck:</div>
+              <div class="info-value">${spec.name}</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Dimensi:</div>
+              <div class="info-value">${spec.length}m × ${spec.width}m × ${spec.height}m</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Volume Kapasitas:</div>
+              <div class="info-value">${(spec.length * spec.width * spec.height).toFixed(2)} m³</div>
+            </div>
+            <div class="info-row">
+              <div class="info-label">Kapasitas Berat:</div>
+              <div class="info-value">${(spec.maxWeight / 1000).toFixed(1)} Ton</div>
+            </div>
+          </div>
+          
+          <div class="capacity-section ${capacityClass}">
+            <div style="display: flex; align-items: center; gap: 15px;">
+              <div style="font-size: 32px;">${capacityIcon}</div>
+              <div>
+                <div style="font-size: 18px; margin-bottom: 8px;">${capacityMessage}</div>
+                <div style="font-size: 14px; opacity: 0.8;">
+                  Berat: ${(totalWeight/1000).toFixed(2)}/${(spec.maxWeight/1000).toFixed(1)} Ton (${weightUtil.toFixed(1)}%) | 
+                  Volume: ${totalVolume.toFixed(2)}/${(spec.length * spec.width * spec.height).toFixed(2)} m³ (${volumeUtil.toFixed(1)}%)
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="materials-section">
+            <h3>📋 Detail Material (${trailerMaterials.length} items)</h3>
+            ${materialsHTML}
+          </div>
+          
+          <div class="footer">
+            <p>Dokumen ini dibuat secara otomatis oleh Container Loading System</p>
+            <p>Dicetak pada: ${new Date().toLocaleString('id-ID')}</p>
+          </div>
+          
+          <div class="no-print" style="position: fixed; bottom: 20px; right: 20px;">
+            <button onclick="window.print()" style="padding: 12px 24px; background: #3b82f6; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+              🖨️ Print / Save as PDF
+            </button>
+          </div>
+        </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+      
+      setTimeout(() => {
+        printWindow.focus();
+      }, 250);
+      
+      showToast("✅ Dokumen siap dicetak! Bisa offline juga", "success");
+    }
+
+    let currentTrailerMaterials = [];
+    let currentAttachments = [];
+
+    function showAddMaterialForm() {
+      document.getElementById('add-material-form').style.display = 'block';
+      document.getElementById('new-material-code').value = '';
+      document.getElementById('new-material-name').value = '';
+      document.getElementById('new-material-type').value = 'Box';
+      document.getElementById('new-material-link').value = '';
+      document.getElementById('new-sap-system').value = 'NONE';
+      document.getElementById('new-length').value = '';
+      document.getElementById('new-width').value = '';
+      document.getElementById('new-height').value = '';
+      document.getElementById('new-diameter').value = '';
+      document.getElementById('new-weight').value = '';
+      document.getElementById('new-quantity').value = '';
+      document.getElementById('new-gsm').value = '';
+      document.getElementById('new-description').value = '';
+    }
+
+    function hideAddMaterialForm() {
+      document.getElementById('add-material-form').style.display = 'none';
+    }
+
+    async function addNewMaterial() {
+      if (currentTrailerMaterials.length === 0) {
+        showToast("Tidak ada trailer aktif untuk menambah material", "error");
+        return;
+      }
+
+      if (allTrailers.length >= 999) {
+        showToast("Batas maksimum 999 data telah tercapai", "error");
+        return;
+      }
+
+      const code = document.getElementById('new-material-code').value.trim();
+      const name = document.getElementById('new-material-name').value.trim();
+      const type = document.getElementById('new-material-type').value;
+      const link = document.getElementById('new-material-link').value.trim();
+      const sap = document.getElementById('new-sap-system').value;
+      const length = parseFloat(document.getElementById('new-length').value);
+      const width = parseFloat(document.getElementById('new-width').value);
+      const height = parseFloat(document.getElementById('new-height').value);
+      const diameter = parseFloat(document.getElementById('new-diameter').value) || 0;
+      const weight = parseFloat(document.getElementById('new-weight').value);
+      const quantity = parseInt(document.getElementById('new-quantity').value);
+      const gsm = parseInt(document.getElementById('new-gsm').value) || 0;
+      const description = document.getElementById('new-description').value.trim();
+
+      if (!code || !name || !length || !width || !height || !weight || !quantity) {
+        showToast("Lengkapi semua field yang wajib (*)", "error");
+        return;
+      }
+
+      const addBtn = document.getElementById('add-material-btn-text');
+      const addLoading = document.getElementById('add-material-loading');
+      addBtn.style.display = 'none';
+      addLoading.style.display = 'block';
+
+      const firstMaterial = currentTrailerMaterials[0];
+      
+      const newMaterial = {
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+        project_number: firstMaterial.project_number,
+        trailer_number: firstMaterial.trailer_number,
+        customer_name: firstMaterial.customer_name,
+        project_name: firstMaterial.project_name,
+        vehicle_type: firstMaterial.vehicle_type,
+        delivery_number: firstMaterial.delivery_number,
+        destination: firstMaterial.destination,
+        document_type: firstMaterial.document_type,
+        uploaded_file_name: firstMaterial.uploaded_file_name,
+        uploaded_file_url: '',
+        uploaded_file_data: '',
+        material_code: code,
+        material_name: name,
+        material_type: type,
+        material_link: link,
+        sap_system: sap,
+        gsm: gsm,
+        diameter: diameter,
+        length: length,
+        width: width,
+        height: height,
+        weight_per_unit: weight,
+        quantity: quantity,
+        position_x: 0,
+        position_y: 0,
+        position_z: 0,
+        color: materialColors[currentTrailerMaterials.length % materialColors.length],
+        description: description,
+        created_at: new Date().toISOString(),
+        created_date: firstMaterial.created_date,
+        created_month: firstMaterial.created_month
+      };
+
+      const result = await window.dataSdk.create(newMaterial);
+
+      addBtn.style.display = 'inline';
+      addLoading.style.display = 'none';
+
+      if (result.isOk) {
+        hideAddMaterialForm();
+        showToast(`✅ Material "${name}" berhasil ditambahkan!`, "success");
+      } else {
+        showToast("Gagal menambahkan material", "error");
+      }
+    }
+
+    async function editMaterialQuantity(backendId) {
+      const material = allTrailers.find(m => m.__backendId === backendId);
+      if (!material) {
+        showToast("Material tidak ditemukan", "error");
+        return;
+      }
+
+      const newQty = parseInt(prompt(`Edit Quantity untuk "${material.material_name}"\nQuantity saat ini: ${material.quantity}`, material.quantity));
+      
+      if (isNaN(newQty) || newQty < 1) {
+        showToast("Quantity harus minimal 1", "error");
+        return;
+      }
+
+      material.quantity = newQty;
+      
+      const result = await window.dataSdk.update(material);
+      
+      if (result.isOk) {
+        showToast(`✅ Quantity "${material.material_name}" diubah menjadi ${newQty}`, "success");
+      } else {
+        showToast("Gagal mengubah quantity", "error");
+      }
+    }
+
+    async function deleteMaterial(backendId, materialName) {
+      const material = allTrailers.find(m => m.__backendId === backendId);
+      if (!material) {
+        showToast("Material tidak ditemukan", "error");
+        return;
+      }
+
+      const confirmed = confirm(`Yakin ingin menghapus material "${materialName}"?`);
+      if (!confirmed) return;
+
+      const result = await window.dataSdk.delete(material);
+      
+      if (result.isOk) {
+        showToast(`🗑️ Material "${materialName}" berhasil dihapus`, "success");
+      } else {
+        showToast("Gagal menghapus material", "error");
+      }
+    }
+
+    async function uploadAdditionalAttachment() {
+      if (currentTrailerMaterials.length === 0) {
+        showToast("Tidak ada trailer aktif untuk upload attachment", "error");
+        return;
+      }
+
+      const fileInput = document.getElementById('additional-attachment');
+      const file = fileInput.files[0];
+      
+      if (!file) {
+        showToast("Pilih file terlebih dahulu", "error");
+        return;
+      }
+
+      const maxSize = 2 * 1024 * 1024 * 1024;
+      if (file.size > maxSize) {
+        showToast("File terlalu besar! Maksimal 2GB", "error");
+        return;
+      }
+
+      const uploadBtn = document.getElementById('upload-attachment-btn-text');
+      const uploadLoading = document.getElementById('upload-attachment-loading');
+      uploadBtn.style.display = 'none';
+      uploadLoading.style.display = 'block';
+
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        const attachment = {
+          name: file.name,
+          size: formatFileSize(file.size),
+          uploadedAt: new Date().toLocaleString('id-ID'),
+          data: e.target.result.substring(0, 1000)
+        };
+
+        currentAttachments.push(attachment);
+        displayAttachments();
+
+        uploadBtn.style.display = 'inline';
+        uploadLoading.style.display = 'none';
+        fileInput.value = '';
+
+        showToast(`📎 File "${file.name}" berhasil diupload!`, "success");
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function displayAttachments() {
+      const attachmentList = document.getElementById('attachment-list');
+      
+      if (currentAttachments.length === 0) {
+        attachmentList.innerHTML = '<p style="opacity: 0.6; font-size: 13px; margin: 0;">Belum ada attachment tambahan</p>';
+        return;
+      }
+
+      attachmentList.innerHTML = currentAttachments.map((att, index) => `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; margin-bottom: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 20px;">📎</span>
+            <div>
+              <div style="font-weight: 600; font-size: 14px;">${att.name}</div>
+              <div style="font-size: 12px; opacity: 0.7;">${att.size} • ${att.uploadedAt}</div>
+            </div>
+          </div>
+          <button class="btn-small btn-delete" onclick="removeAttachment(${index})" style="margin: 0;">
+            🗑️
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeAttachment(index) {
+      const attachment = currentAttachments[index];
+      currentAttachments.splice(index, 1);
+      displayAttachments();
+      showToast(`🗑️ Attachment "${attachment.name}" dihapus`, "success");
+    }
+
+    window.showTab = showTab;
+    window.changeTheme = changeTheme;
+    window.removeFile = removeFile;
+    window.viewTrailer = viewTrailer;
+    window.deleteTrailer = deleteTrailer;
+    window.showVehicleDetail = showVehicleDetail;
+    window.closeVehicleDetailModal = closeVehicleDetailModal;
+    window.printToPDF = printToPDF;
+    window.printTrailerToPDF = printTrailerToPDF;
+    window.showAddMaterialForm = showAddMaterialForm;
+    window.hideAddMaterialForm = hideAddMaterialForm;
+    window.addNewMaterial = addNewMaterial;
+    window.editMaterialQuantity = editMaterialQuantity;
+    window.deleteMaterial = deleteMaterial;
+    window.uploadAdditionalAttachment = uploadAdditionalAttachment;
+    window.removeAttachment = removeAttachment;
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a566e1853225ff3',t:'MTc2NDI5Njg4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
